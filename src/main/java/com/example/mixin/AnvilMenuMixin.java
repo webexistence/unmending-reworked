@@ -87,6 +87,9 @@ public abstract class AnvilMenuMixin extends ItemCombinerMenu {
 			@Local(name = "addition") ItemStack addition,
 			@Local(name = "result") ItemStack result
 	) {
+		if (!itemHasMending(input) && !itemHasMending(addition)) {
+			return;
+		}
 		LOGGER.info("Setting result REPAIR_COST to zero (0)");
 		result.set(DataComponents.REPAIR_COST, 0);
 	}
