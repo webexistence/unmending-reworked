@@ -31,14 +31,24 @@ public abstract class AnvilMenuMixin extends ItemCombinerMenu {
 	}
 
 	/**
-	 * Helper method that determines whether an item is enchanted with Mending.
+	 * Helper method that determines whether an item is enchanted with Mending. Works on both tools and books.
 	 * @param item The item to inspect.
 	 * @return True if the item has Mending; False if not.
 	 */
 	@Unique
     private boolean itemHasMending(ItemStack item) {
 		Holder<Enchantment> enchantmentMending = player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.MENDING);
-        return EnchantmentHelper.getItemEnchantmentLevel(enchantmentMending, item) > 0;
+
+		// "Active" -> only works on tools with active enchantments
+		int enchantmentActiveMendingLevel = EnchantmentHelper.getItemEnchantmentLevel(enchantmentMending, item);
+		// "Stored" -> only works on books with stored enchantments (or anvil result item)
+		int enchantmentStoredMendingLevel = EnchantmentHelper.getEnchantmentsForCrafting(item).getLevel(enchantmentMending);
+
+		LOGGER.debug("#### item name: {}", item.getDisplayName());
+		LOGGER.debug("enchantmentActiveMendingLevel: {}", enchantmentActiveMendingLevel);
+		LOGGER.debug("enchantmentStoredMendingLevel: {}", enchantmentStoredMendingLevel);
+
+		return enchantmentActiveMendingLevel > 0 || enchantmentStoredMendingLevel > 0;
     }
 
 	/**
@@ -51,49 +61,45 @@ public abstract class AnvilMenuMixin extends ItemCombinerMenu {
 	}
 
 	/**
-	 * Conditional ensures we only apply mixin logic if only one item is a tool with mending.
-	 * This avoids invalid cases, such as combining books.
+	 * Conditional ensures we only apply mixin logic in desired scenario:
+	 * - if at least one item has mending AND only one item is a valid tool
+	 * This avoids undesired cases, such as combining books.
 	 * @param input Item in first anvil slot.
 	 * @param addition Item in second anvil slot.
 	 * @return True if valid; False if not.
 	 */
-	private boolean itemsAreValidCombination(ItemStack input, ItemStack addition) {
-		if (itemIsValidTool(input) && itemHasMending(input)
-				|| itemIsValidTool(addition) && itemHasMending(addition)) {
-			return true;
-		}
-		return false;
-	}
+	@Unique
+    private boolean itemsAreValidCombination(ItemStack input, ItemStack addition) {
+        return (itemHasMending(input) || itemHasMending(addition))
+				&& (itemIsValidTool(input) || itemIsValidTool(addition));
+    }
 
 	/**
-	 * Pre-emptively eliminates the anvil tax when mending is involved in the operation at all.
-	 * @param tax Original tax (additional cost) from the anvil math.
+	 * Eliminates the accumulative repair cost in the input item; a special case.
+	 * Special case: player already has a mending tool with accumulated repair cost.
+	 * @param ci CallbackInfo
 	 * @param input Item in first anvil slot.
-	 * @param addition Item in second anvil slot.
-	 * @return Tax (additional cost) for the anvil operation.
 	 */
-	@ModifyVariable(
+	@Inject(
 			method = "createResult()V",
-			at = @At(value = "STORE", ordinal = 1),
-			name = "tax"
+			at = @At(
+					value = "INVOKE",
+					target = "net/minecraft/world/item/enchantment/EnchantmentHelper.getEnchantmentsForCrafting (Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/enchantment/ItemEnchantments;"
+			)
 	)
-	private long removeTax(
-			long tax,
-			@Local(name = "input") ItemStack input,
-			@Local(name = "addition") ItemStack addition
+	private void resetAccumulativeCostInput(
+			CallbackInfo ci,
+			@Local(name = "input") ItemStack input
 	) {
-		if (!itemsAreValidCombination(input, addition)) {
-			return tax;
+		if (itemHasMending(input) && input.getOrDefault(DataComponents.REPAIR_COST, 0) != 0) {
+			LOGGER.info("Detected input item with mending and accumulated repair cost; setting input REPAIR_COST to zero (0)");
+			input.set(DataComponents.REPAIR_COST, 0);
 		}
-		LOGGER.info("Setting tax to zero (0)");
-		return 0;
 	}
 
 	/**
 	 * Eliminates the accumulative repair cost in the resulting item.
-	 * @param ci
-	 * @param input Item in first anvil slot.
-	 * @param addition Item in second anvil slot.
+	 * @param ci CallbackInfo
 	 * @param result Resulting item from anvil operation.
 	 */
 	@Inject(
@@ -101,15 +107,14 @@ public abstract class AnvilMenuMixin extends ItemCombinerMenu {
 			at = @At(
 					value = "INVOKE",
 					target = "net/minecraft/world/item/enchantment/EnchantmentHelper.setEnchantments (Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/enchantment/ItemEnchantments;)V",
+					shift = At.Shift.AFTER
 			)
 	)
-    private void resetAccumulativeCost(
+    private void resetAccumulativeCostResult(
 			CallbackInfo ci,
-			@Local(name = "input") ItemStack input,
-			@Local(name = "addition") ItemStack addition,
 			@Local(name = "result") ItemStack result
 	) {
-		if (!itemHasMending(input) && !itemHasMending(addition)) {
+		if (!itemHasMending(result)) {
 			return;
 		}
 		LOGGER.info("Setting result REPAIR_COST to zero (0)");
