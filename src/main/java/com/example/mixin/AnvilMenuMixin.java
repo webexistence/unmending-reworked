@@ -25,65 +25,28 @@ public abstract class AnvilMenuMixin extends ItemCombinerMenu {
 	@Unique
 	private static final Logger LOGGER = UnmendingReworked.LOGGER;
 
-	//@Shadow
-	//protected Player player;
-
 	public AnvilMenuMixin(@Nullable MenuType<?> menuType, int containerId, Inventory inventory, ContainerLevelAccess access, ItemCombinerMenuSlotDefinition itemInputSlots) {
 		super(menuType, containerId, inventory, access, itemInputSlots);
 	}
 
+	/**
+	 * Helper method that determines whether an item is enchanted with Mending.
+	 * @param item The item to inspect.
+	 * @return True if the item has Mending; False if not.
+	 */
 	@Unique
     private boolean itemHasMending(ItemStack item) {
 		Holder<Enchantment> enchantmentMending = player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.MENDING);
         return EnchantmentHelper.getItemEnchantmentLevel(enchantmentMending, item) > 0;
     }
 
-	//@Inject(
-	//		method = "createResult()V",
-	//		at = @At(
-	//				value = "INVOKE",
-	//				target = "net/minecraft/world/item/enchantment/EnchantmentHelper.getEnchantmentsForCrafting (Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/enchantment/ItemEnchantments;",
-	//				shift = At.Shift.AFTER
-	//		)
-	//)
-	//private void removeExtraCostA(
-	//		CallbackInfo info,
-	//		@Local(name = "input") ItemStack input,
-	//		@Local(name = "addition") ItemStack addition//,
-	//		//@Local(name = "tax") long tax
-	//) {
-	//	if (!input.isDamageableItem()) {
-	//		return;
-	//	}
-	//	if (!itemHasMending(input) && !itemHasMending(addition)) {
-	//		return;
-	//	}
-	//	input.set(DataComponents.REPAIR_COST, repairCost);
-	//}
-
-	//@ModifyArg(
-	//		method = "createResult",
-	//		at = @At(
-	//				value = "INVOKE",
-	//				target = "net/minecraft/world/item/ItemStack.getOrDefault (Lnet/minecraft/core/component/DataComponentType;Ljava/lang/Object;)Ljava/lang/Object;",
-	//				ordinal = 0
-	//		),
-	//		index = 0
-	//)
-	//private DataComponentType removeExtraCost(
-	//		DataComponentType original,
-	//		@Local(name = "input") ItemStack input
-	//) {
-	//	if (!input.isDamageableItem()) {
-	//		return original;
-	//	}
-	//	if (getItemMendingLevel(input) == 0) {
-	//		return original;
-	//	}
-
-	//	return;
-	//}
-
+	/**
+	 * Pre-emptively eliminates the anvil tax when mending is involved in the operation at all.
+	 * @param tax Original tax (additional cost) from the anvil math.
+	 * @param input Item in first anvil slot.
+	 * @param addition Item in second anvil slot.
+	 * @return Tax (additional cost) for the anvil operation.
+	 */
 	@ModifyVariable(
 			method = "createResult()V",
 			at = @At(value = "STORE", ordinal = 1),
@@ -93,7 +56,7 @@ public abstract class AnvilMenuMixin extends ItemCombinerMenu {
 			long tax,
 			@Local(name = "input") ItemStack input,
 			@Local(name = "addition") ItemStack addition
-	){
+	) {
 		if (!input.isDamageableItem()) {
 			return tax;
 		}
@@ -104,12 +67,18 @@ public abstract class AnvilMenuMixin extends ItemCombinerMenu {
 		return 0;
 	}
 
+	/**
+	 * Eliminates the accumulative repair cost in the resulting item.
+	 * @param ci
+	 * @param input Item in first anvil slot.
+	 * @param addition Item in second anvil slot.
+	 * @param result Resulting item from anvil operation.
+	 */
 	@Inject(
 			method = "createResult()V",
 			at = @At(
 					value = "INVOKE",
 					target = "net/minecraft/world/item/enchantment/EnchantmentHelper.setEnchantments (Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/enchantment/ItemEnchantments;)V",
-					shift = At.Shift.AFTER
 			)
 	)
     private void resetAccumulativeCost(
@@ -118,7 +87,7 @@ public abstract class AnvilMenuMixin extends ItemCombinerMenu {
 			@Local(name = "addition") ItemStack addition,
 			@Local(name = "result") ItemStack result
 	) {
-		LOGGER.info("Setting REPAIR_COST to zero (0)");
+		LOGGER.info("Setting result REPAIR_COST to zero (0)");
 		result.set(DataComponents.REPAIR_COST, 0);
 	}
 }
