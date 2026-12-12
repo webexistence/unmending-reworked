@@ -91,7 +91,7 @@ public abstract class AnvilMenuMixin extends ItemCombinerMenu {
 			@Local(name = "input") ItemStack input
 	) {
 		if (itemHasMending(input) && input.getOrDefault(DataComponents.REPAIR_COST, 0) != 0) {
-			LOGGER.info("Detected input item with mending and accumulated repair cost; setting input REPAIR_COST to zero (0)");
+			LOGGER.debug("Detected input item with mending and accumulated repair cost; setting input REPAIR_COST to zero (0)");
 			input.set(DataComponents.REPAIR_COST, 0);
 		}
 	}
@@ -116,7 +116,7 @@ public abstract class AnvilMenuMixin extends ItemCombinerMenu {
 		if (!itemHasMending(result)) {
 			return;
 		}
-		LOGGER.info("Setting result REPAIR_COST to zero (0)");
+		LOGGER.debug("Detected result item with mending; setting result REPAIR_COST to zero (0)");
 		result.set(DataComponents.REPAIR_COST, 0);
 	}
 }
