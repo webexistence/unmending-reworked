@@ -113,7 +113,7 @@ public abstract class AnvilMenuMixin extends ItemCombinerMenu {
 			CallbackInfo ci,
 			@Local(name = "result") ItemStack result
 	) {
-		if (!itemHasMending(result)) {
+		if (!itemHasMending(result) || !itemIsValidTool(result)) {
 			return;
 		}
 		LOGGER.debug("Detected result item with mending; setting result REPAIR_COST to zero (0)");
