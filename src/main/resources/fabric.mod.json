@@ -3,7 +3,7 @@
     "id": "unmending-reworked",
     "version": "${version}",
     "name": "unmending-reworked",
-    "description": "This is an example description! Tell everyone what your mod is about!",
+    "description": "Rework of the Mending enchantment to allow cheap material repairs",
     "authors": [
         "DMTR"
     ],
