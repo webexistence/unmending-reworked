@@ -33,7 +33,7 @@ public abstract class AnvilMenuMixin extends ItemCombinerMenu {
 	/**
 	 * Helper method that determines whether an item is enchanted with Mending. Works on both tools and books.
 	 * @param item The item to inspect.
-	 * @return True if the item has Mending; False if not.
+	 * @return True if 'item' has Mending; False if not.
 	 */
 	@Unique
     private boolean itemHasMending(ItemStack item) {
@@ -53,10 +53,11 @@ public abstract class AnvilMenuMixin extends ItemCombinerMenu {
 
 	/**
 	 * Helper method that effectively determines whether anvil item is a tool by checking if it has durability.
-	 * @param item
-	 * @return
+	 * @param item The item to inspect.
+	 * @return True if 'item' is a valid tool; False if not.
 	 */
-	private boolean itemIsValidTool(ItemStack item) {
+	@Unique
+    private boolean itemIsValidTool(ItemStack item) {
 		return item.isDamageableItem();
 	}
 
