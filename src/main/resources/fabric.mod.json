@@ -17,17 +17,10 @@
     "entrypoints": {
         "main": [
             "com.example.UnmendingReworked"
-        ],
-        "client": [
-            "com.example.client.UnmendingReworkedClient"
         ]
     },
     "mixins": [
-        "unmending-reworked.mixins.json",
-        {
-            "config": "unmending-reworked.client.mixins.json",
-            "environment": "client"
-        }
+        "unmending-reworked.mixins.json"
     ],
     "depends": {
         "fabricloader": ">=0.20.1",

@@ -17,7 +17,6 @@ loom {
     mods {
         "unmending-reworked" {
             sourceSet sourceSets.main
-            sourceSet sourceSets.client
         }
     }
 }
