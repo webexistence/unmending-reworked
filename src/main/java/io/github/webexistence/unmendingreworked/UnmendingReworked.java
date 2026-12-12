@@ -1,4 +1,4 @@
-package com.example;
+package io.github.webexistence.unmendingreworked;
 
 import net.fabricmc.api.ModInitializer;
 

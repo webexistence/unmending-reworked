@@ -1,6 +1,6 @@
-package com.example.mixin;
+package io.github.webexistence.unmendingreworked.mixin;
 
-import com.example.UnmendingReworked;
+import io.github.webexistence.unmendingreworked.UnmendingReworked;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;

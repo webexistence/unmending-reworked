@@ -1,4 +1,4 @@
-package com.example.mixin;
+package io.github.webexistence.unmendingreworked.mixin;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ExperienceOrb;

@@ -16,7 +16,7 @@
     "environment": "*",
     "entrypoints": {
         "main": [
-            "com.example.UnmendingReworked"
+            "io.github.webexistence.unmendingreworked.UnmendingReworked"
         ]
     },
     "mixins": [
