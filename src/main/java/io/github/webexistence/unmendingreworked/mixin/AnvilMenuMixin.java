@@ -60,20 +60,6 @@ public abstract class AnvilMenuMixin extends ItemCombinerMenu {
     }
 
     /**
-     * Conditional ensures we only apply mixin logic in desired scenario:
-     * - if at least one item has mending AND only one item is a valid tool
-     * This avoids undesired cases, such as combining books.
-     * @param input Item in first anvil slot.
-     * @param addition Item in second anvil slot.
-     * @return True if valid; False if not.
-     */
-    @Unique
-    private boolean itemsAreValidCombination(ItemStack input, ItemStack addition) {
-        return (itemHasMending(input) || itemHasMending(addition))
-                && (itemIsValidTool(input) || itemIsValidTool(addition));
-    }
-
-    /**
      * Eliminates the accumulative repair cost in the input item; a special case.
      * Special case: player already has a mending tool with accumulated repair cost.
      * @param ci CallbackInfo
