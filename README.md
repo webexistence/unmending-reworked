@@ -12,6 +12,7 @@ Same reason as in Vazkii's Unmending mod: I prefer the gameplay loop of continui
 ## Recommended mods to also install
 
 - [Anvil Uses](https://modrinth.com/mod/anvil-uses) by Z1proW
+- [Anvil Material Repair Fix](https://modrinth.com/mod/anvil-material-repair-fix) by me!
 
 ## Credits
 
